@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>护理管理学 · 期末复习卡片</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #F7F3EF;
+      --card-bg: #FFFFFF;
+      --accent: #C4956A;
+      --accent-light: #E8D5C4;
+      --accent-dark: #A07248;
+      --text-primary: #3A3226;
+      --text-secondary: #6B5E52;
+      --text-muted: #B8A89A;
+      --border: rgba(196, 149, 106, 0.15);
+      --shadow: 0 2px 12px rgba(120, 100, 80, 0.08);
+      --radius: 16px;
+    }
+
+    html, body {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      padding-bottom: 40px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 顶部导航 */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(247, 243, 239, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-bar h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .top-bar .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    /* 搜索框 */
+    .search-box {
+      margin: 16px 20px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 44px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      padding: 0 16px 0 42px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* 统计栏 */
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      padding: 0 20px;
+      margin-bottom: 20px;
+    }
+
+    .stat-chip {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-chip .num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      line-height: 1.2;
+    }
+
+    .stat-chip .label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    /* 卡片列表 */
+    .card-list {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 单个卡片 */
+    .flash-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .flash-card.expanded {
+      box-shadow: 0 4px 20px rgba(120, 100, 80, 0.14);
+    }
+
+    /* 卡片头部 */
+    .card-head {
+      display: flex;
+      align-items: center;
+      padding: 16px 18px;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-head:active {
+      background: rgba(196, 149, 106, 0.04);
+    }
+
+    .card-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      margin-right: 14px;
+    }
+
+    .card-title {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .card-toggle {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 16px;
+      transition: transform 0.35s ease;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .flash-card.expanded .card-toggle {
+      transform: rotate(180deg);
+    }
+
+    /* 卡片内容 - iOS 微信兼容：不用 max-height 动画 */
+    .card-body {
+      height: 0;
+      overflow: hidden;
+    }
+
+    .card-content {
+      padding: 0 18px 18px;
+    }
+
+    .card-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin-bottom: 14px;
+    }
+
+    .card-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      text-align: left;
+    }
+
+    .card-text p {
+      margin-bottom: 10px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent-light);
+    }
+
+    .card-text ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-text ul li {
+      position: relative;
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+
+    .card-text ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .card-text ul ul {
+      margin-top: 6px;
+      gap: 4px;
+    }
+
+    .card-text ul ul li::before {
+      width: 4px;
+      height: 4px;
+      background: var(--accent-light);
+      top: 9px;
+    }
+
+    /* 页码标签 */
+    .card-page {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 14px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      background: rgba(196, 149, 106, 0.1);
+      color: var(--accent-dark);
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    /* 知识点类型标签 */
+    .card-type {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .type-list {
+      background: rgba(196, 149, 106, 0.1);
+      color: var(--accent-dark);
+    }
+
+    .type-def {
+      background: rgba(100, 160, 200, 0.1);
+      color: #5A8FA8;
+    }
+
+    .type-class {
+      background: rgba(120, 180, 120, 0.1);
+      color: #5A8A5A;
+    }
+
+    /* 无搜索结果 */
+    .no-result {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      display: none;
+    }
+
+    .no-result span {
+      font-size: 36px;
+      margin-bottom: 12px;
+      display: block;
+      opacity: 0.4;
+    }
+
+    /* 隐藏滚动条但保留功能 */
+    .card-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 动画 */
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .flash-card {
+      opacity: 1;
+      transform: translateY(0);
+      animation: cardIn 0.4s ease forwards;
+    }
+
+    /* 尊重 iOS 减少动态效果设置 */
+    @media (prefers-reduced-motion: reduce) {
+      .flash-card {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <div class="top-bar">
+    <h1>护理管理学</h1>
+    <div class="subtitle">期末复习重点 · 共46题</div>
+  </div>
+
+  <!-- 搜索 -->
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍 搜索关键词，如：组织、激励、授权..." autocomplete="off">
+  </div>
+
+  <!-- 统计 -->
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <div class="num">46</div>
+      <div class="label">总题数</div>
+    </div>
+    <div class="stat-chip">
+      <div class="num" id="expandedCount">0</div>
+      <div class="label">已查看</div>
+    </div>
+    <div class="stat-chip">
+      <div class="num" id="remainCount">46</div>
+      <div class="label">剩余</div>
+    </div>
+  </div>
+
+  <!-- 卡片列表 -->
+  <div class="card-list" id="cardList"></div>
+
+  <!-- 无结果提示 -->
+  <div class="no-result" id="noResult">
+    没有找到匹配的知识点
+  </div>
+
+  <!-- 加载提示 -->
+  <div id="loadStatus" style="text-align:center;padding:40px 20px;color:#B8A89A;font-size:14px;">
+    加载中...
+  </div>
+
+  <script>
+    // 用 DOMContentLoaded 确保 DOM 就绪
+    function initApp() {
+      var loadStatus = document.getElementById('loadStatus');
+      try {
+        // ==================== 知识点数据 ====================
+        var cards = [
+          { num: 1, title: "管理的基本特征", page: "P3", type: "list", content: "<ul><li>广泛性</li><li>综合性</li><li>实践性</li><li>专业性</li></ul>" },
+          { num: 2, title: "管理的六要素", page: "P4", type: "list", content: "<ul><li>目标</li><li>人</li><li>权利</li><li>时间</li><li>信息</li><li>资源空间</li></ul>" },
+          { num: 3, title: "管理者角色分类", page: "P10", type: "list", content: "<ul><li>人际关系角色 / 监控者</li><li>信息传递角色</li><li>决策制定角色</li></ul>" },
+          { num: 4, title: "明茨伯格管理者角色模式", page: "P11", type: "def", content: "在患者康复、成功管理者角色模式基础上，将管理者角色划分为三个方面，包括：人际关系角色、信息传递角色、决策制定角色。<br><br>为护士的专业发展提供了组织管理和改革思路，拓展护士的专业角色，为护理人员的发展提出了建议。" },
+          { num: 5, title: "组织的分类", page: "P59", type: "class", content: "<ul><li>正式组织</li><li>非正式组织</li></ul>" },
+          { num: 6, title: "正式组织与非正式组织的关系", page: "P59", type: "list", content: "<ul><li><strong>非正式组织对正式组织的影响：</strong>① 增加了管理者的负担，可能不利于目标的实现；② 有助于满足成员需求，促进凝聚力</li><li><strong>正式组织的作用：</strong>① 促进信息传递；② 明确职责关系；③ 提高工作效率</li><li><strong>非正式组织的积极作用：</strong>① 满足成员情感需求；② 增强团队凝聚力；③ 必要时可协助正式组织达成目标</li></ul>" },
+          { num: 7, title: "组织计划的原则", page: "P63", type: "list", content: "<ul><li>组织适应原则</li><li>统一指挥原则</li><li>专业分工原则</li><li>权责一致原则</li><li>精干高效原则</li><li>稳定适应原则</li></ul>" },
+          { num: 8, title: "医院人员编制标准", page: "P68", type: "class", content: "<ul><li>一级医院：床护比 1:0.4</li><li>二级医院：床护比 1:1.0</li><li>三级医院：床护比 1:2.5</li></ul>" },
+          { num: 9, title: "组织文化的构成", page: "P74", type: "list", content: "<ul><li>物质层</li><li>制度层</li><li>行为层</li><li>精神层</li><li>组织文化核心</li></ul>" },
+          { num: 10, title: "人力资源管理的目标", page: "P81", type: "list", content: "<ul><li>人与岗位的匹配</li><li>人与人的匹配</li><li>人与事的匹配</li></ul>" },
+          { num: 11, title: "人力资源管理的基本程序", page: "P82", type: "list", content: "现代人力资源管理的核心环节：<br><ul><li>人力资源规划</li><li>招聘</li><li>培训与开发</li><li>绩效管理</li><li>薪酬管理</li><li>员工关系</li></ul>" },
+          { num: 12, title: "医院护理人力资源配置原则", page: "P83", type: "def", content: "以病人为中心，根据医院级别、科室特点、护士资质（护士长/护师/护士）和岗位需求进行匹配的过程。<br><br>主要考虑三个匹配：<br><ul><li>护士的能力与岗位要求的匹配</li><li>护士的能力与患者病情程度的匹配</li><li>护士与护士之间的知识与能力互补</li></ul>" },
+          { num: 13, title: "医院护理人力资源配置原则（原则）", page: "P83", type: "list", content: "<ul><li>满足患者需求原则</li><li>符合医院动态发展原则</li><li>成本效益原则</li><li>结构合理原则</li></ul>" },
+          { num: 14, title: "护士分级管理的意义", page: "P85", type: "list", content: "<ul><li>提高工作满意度，减少护士流失</li><li>提升患者的满意度和安全感</li><li>避免人力资源浪费，节约成本</li><li>促进护士专业成长和职业发展</li></ul>" },
+          { num: 15, title: "护士岗位等级划分", page: "P85", type: "def", content: "1982年，美国护理学会提出护士岗位五级模式，将护士职业发展分为5个阶段。<br><br>评价标准：新手 → 胜任者 → 熟练者 → 精通者 → 专家" },
+          { num: 16, title: "排班模式", page: "P86", type: "class", content: "<ul><li>周期性排班</li><li>自我排班</li><li>小单元排班</li><li>弹性排班</li></ul>" },
+          { num: 17, title: "排班原则", page: "P87", type: "list", content: "<ul><li>满足需要原则</li><li>结构合理原则</li><li>效率原则</li><li>公平原则</li><li>分权使用原则</li></ul>" },
+          { num: 18, title: "培训与开发的原则", page: "P92", type: "list", content: "<ul><li>围绕组织战略目标</li><li>按需施教、学用一致</li><li>综合素质与专业培训相结合</li><li>重点培训与全员培训相结合</li><li>短期效益与长期效益相结合</li></ul>" },
+          { num: 19, title: "护士培训的形式与方式", page: "P94", type: "class", content: "<ul><li>入职培训</li><li>在职培训</li><li>转岗培训</li></ul>" },
+          { num: 20, title: "绩效管理的原则", page: "P98", type: "list", content: "<ul><li>客观公正原则</li><li>及时反馈原则</li><li>差别奖励原则</li><li>可行性原则</li><li>一致性原则</li></ul>" },
+          { num: 21, title: "绩效管理的基本步骤", page: "P98", type: "list", content: "绩效计划 → 绩效实施 → 绩效考核 → 绩效反馈 → 绩效结果 → 绩效应用" },
+          { num: 22, title: "实施绩效评价的注意事项", page: "P99", type: "list", content: "<ul><li>客观公正：要有明确的考核标准，保持积极态度</li><li>避免近因效应和首因效应</li><li>简化实施程序，降低成本</li><li>注重沟通</li></ul>" },
+          { num: 23, title: "绩效评价的方法", page: "P99", type: "class", content: "<ul><li>绩效评价表法</li><li>比较法</li><li>关键事件法</li><li>目标管理法</li><li>关键绩效指标法(KPI)</li><li>360度评估法</li><li>平衡计分卡</li></ul>" },
+          { num: 24, title: "间接薪酬", page: "P101", type: "def", content: "又称福利薪酬，指直接薪酬之外的各种形式的报酬，包括各种保险、福利待遇等。" },
+          { num: 25, title: "影响薪酬的因素（多选）", page: "P102", type: "list", content: "<ul><li>护理行业薪酬水平</li><li>护士对劳动力市场的状况</li><li>护士岗位价值</li><li>护士个人绩效</li><li>医院承担薪酬的能力</li><li>政策法规</li></ul>" },
+          { num: 26, title: "三种薪酬模式总结（表5-1）", page: "P103", type: "list", content: "<p><strong>高弹性模式：</strong>薪酬以浮动激励工资为主，固定基本工资与福利占比低，收入和绩效强绑定。激励效果突出，利于企业控制人工成本；但员工薪酬波动大，安全感不足，适合销售等业绩导向岗位。</p><p><strong>高稳定性模式：</strong>薪酬以固定基本工资、福利为主，浮动激励占比极低，收入和绩效关联弱。员工薪资稳定、安全感强；但激励力度不足，薪酬调整空间小，企业长期人力成本负担重，适合行政、后勤等稳定型岗位。</p><p><strong>折中模式：</strong>平衡前两种模式，兼顾浮动激励与固定保障。既可以有效激励员工，又能保障基本稳定，方便企业灵活管控成本；难点是薪酬各部分比例很难平衡，对薪酬设计、管理人员专业能力要求更高，是当下多数企业主流选用模式。</p><p><strong>整体对比概括：</strong>三种模式核心差异在于固定工资与浮动绩效薪酬的配比：偏浮动则激励强、稳定性差；偏固定则安全感足、激励弱；折中模式中和二者优缺点，但管理难度最高。</p>" },
+          { num: 27, title: "岗位薪酬体系构成", page: "P103", type: "list", content: "<ul><li>工作分析</li><li>岗位评价</li><li>建立职位结构</li><li>薪酬调查</li><li>岗位定薪</li></ul>" },
+          { num: 28, title: "护士职业规划的制定原则", page: "P106", type: "list", content: "<ul><li>个人特长和组织社会需要相结合原则</li><li>目标明确与可衡量</li><li>稳定性与动态调整</li><li>动机与方法相结合原则</li></ul>" },
+          { num: 29, title: "领导影响力的来源", page: "P112", type: "class", content: "<ul><li><strong>权力性影响力（职位权力）：</strong>传统观念、地位因素、职位权力</li><li><strong>非权力性影响力（个人权力）：</strong>品格因素、才能因素、知识因素、感情因素</li></ul>" },
+          { num: 30, title: "魅力型领导者六大核心特质", page: "P123", type: "def", content: "<p><strong>自信：</strong>对自己的判断及各种能力有足够的自信</p><p><strong>有远见：</strong>有理想的目标，该目标描绘出更加美好的理想状态</p><p><strong>清晰表达：</strong>清晰地陈述目标，让所有人对其充满憧憬</p><p><strong>信念坚定：</strong>坚信目标一定能够实现，并把这种信念传递给他人</p><p><strong>创新：</strong>敢于创新和承担风险，不循规蹈矩，愿意为目标做出牺牲</p><p><strong>对环境敏感：</strong>敏锐感知外部环境变化，适时做出评估并调整策略</p><p><strong>总结：</strong>魅力型领导者共具备六大核心特质：内在高度自信；拥有长远理想愿景；善于清晰描绘目标、调动他人期待；自身信念强大且能感染他人；勇于突破常规、敢担风险、愿意为理想付出牺牲；同时能敏锐捕捉外部环境变化，灵活调整策略。整体兼具内在信念、愿景沟通、变革魄力与环境应变能力，以此感召追随者。</p>" },
+          { num: 31, title: "授权的原则", page: "P130", type: "list", content: "<ul><li>明确目的</li><li>适度授权</li><li>逐级授权</li><li>权责一致</li><li>有效控制</li><li>德才兼备</li><li>授权不授责</li><li>反馈与监督</li></ul>" },
+          { num: 32, title: "谈判前的准备技巧", page: "P145", type: "list", content: "<ul><li><strong>选择适当的谈判时机：</strong>选择安静、舒适的环境，避免在繁忙时段</li><li><strong>选择合适的谈判方式：</strong>正式/非正式、面对面/电话，视具体情况而定</li><li><strong>选择合适的谈判时机：</strong>了解谈判目的、对方需求和接受程度</li></ul>" },
+          { num: 33, title: "谈判的技巧", page: "P146", type: "list", content: "谈判者应具有较强的自控能力，注意以下几点：<ul><li>倾听对方意见</li><li>保持冷静</li><li>抓住主要问题</li><li>适时让步</li><li>遵守承诺</li><li>灵活应变</li></ul>" },
+          { num: 34, title: "会议前的准备技巧", page: "P147", type: "list", content: "<ul><li>明确会议目的、时间、地点、参会人员、主持人、记录员</li><li>选择适合的会场，必要时安排参观</li><li>会前通知并附上相关资料</li></ul>" },
+          { num: 35, title: "会议的技巧", page: "P147", type: "list", content: "<ul><li>会议主持人应发挥主导作用</li><li>控制会议时间，不拖延</li><li>对敏感问题适当回避</li><li>鼓励与会者发言，避免冷场</li><li>会议结束前进行总结</li><li>做好会议记录和纪要</li></ul>" },
+          { num: 36, title: "处理冲突的策略", page: "P150", type: "class", content: "<ul><li>回避</li><li>妥协</li><li>迁就</li><li>竞争</li><li>合作</li></ul>" },
+          { num: 37, title: "护士与患者之间的冲突及处理", page: "P152", type: "list", content: "<ul><li>建立有效的沟通渠道</li><li>换位思考，实事求是</li><li>增强法律意识和规范服务行为</li><li>加强安全意识，出现问题及时采取措施</li></ul>" },
+          { num: 38, title: "突发事件的记录与分级", page: "P199", type: "class", content: "一般分为四级：<ul><li>I级（特别重大）—— 红色</li><li>II级（重大）—— 橙色</li><li>III级（较大）—— 黄色</li><li>IV级（一般）—— 蓝色</li></ul>" },
+          { num: 39, title: "突发事件的记录与分级标准", page: "P200", type: "list", content: "<ul><li><strong>I级（特别重大）：</strong>造成重大人员伤亡，或发生核生化泄漏、传染病暴发等</li><li><strong>II级（重大）：</strong>跨区域事件，或造成群体性伤害</li></ul>" },
+          { num: 40, title: "突发事件的应急响应程序", page: "P201", type: "list", content: "<ul><li>启动应急预案，迅速报告</li><li>组织应急队伍赶赴现场</li><li>开展应急救援处置</li><li>确保信息畅通和安全</li><li>做好伤员救治和安抚</li></ul>" },
+          { num: 41, title: "应急管理的基本原则", page: "P203", type: "list", content: "<ul><li>以人为本，生命至上</li><li>统一领导，分级负责</li><li>平战结合，预防为主</li><li>全员参与，协同作战</li><li>科学应对，依法管理</li></ul>" },
+          { num: 42, title: "应急预案的优化", page: "P204", type: "def", content: "预案要突出实用性，通过实战演练发现问题并及时修订，实现动态优化和科学规范。<br><br>例如：ARD循环原则（评估-修订-演示），持续改进。<br><br>优化措施：<ul><li>定期开展应急演练</li><li>关注应急标准流程</li><li>结合实际情况改进</li><li>建立反馈机制</li></ul>" },
+          { num: 43, title: "智慧+医疗的重要应用场景", page: "P211", type: "class", content: "<ul><li><strong>智慧医院：</strong>智慧服务、智慧医疗、智慧管理</li><li><strong>区域卫生健康</strong></li><li><strong>智慧+健康养老服务：</strong>面向失能老人、慢病患者、临终患者的护理服务</li><li><strong>智慧家庭病床服务</strong></li></ul>" },
+          { num: 44, title: "远程医疗", page: "P214", type: "def", content: "以通讯为手段，为不同地理位置的用户之间提供临床医学专业人员的交流。<br><br>主要应用领域：<ul><li>远程会诊和远程诊断</li><li>远程影像、心电、病理诊断</li><li>远程教学</li><li>远程监护</li></ul>" },
+          { num: 45, title: "慢病管理的主要人群", page: "P217", type: "list", content: "<ul><li>高血压患者</li><li>糖尿病患者</li><li>冠心病患者</li><li>慢性阻塞性肺疾病患者</li></ul>" },
+          { num: 46, title: "智慧护理平台", page: "P218", type: "def", content: "智慧护理平台整合了智能输液系统、智能给药、智能体征采集、智能床位管理、智能导诊、智能随访等功能模块。" }
+        ];
+
+        // ==================== 渲染卡片 ====================
+        var cardList = document.getElementById('cardList');
+        var searchInput = document.getElementById('searchInput');
+        var noResult = document.getElementById('noResult');
+
+        // 累计已查看数量（用对象代替 Set 兼容旧浏览器）
+        var viewedMap = {};
+
+        var typeMap = {
+          list: '<span class="card-type type-list">要点</span>',
+          def: '<span class="card-type type-def">定义</span>',
+          class: '<span class="card-type type-class">分类</span>'
+        };
+
+        function updateCount() {
+          var viewedCount = 0;
+          for (var k in viewedMap) {
+            if (viewedMap[k]) viewedCount++;
+          }
+          document.getElementById('expandedCount').textContent = viewedCount;
+          document.getElementById('remainCount').textContent = cards.length - viewedCount;
+        }
+
+        function renderCards(data) {
+          cardList.innerHTML = '';
+          if (data.length === 0) {
+            noResult.style.display = 'block';
+            return;
+          }
+          noResult.style.display = 'none';
+
+          for (var i = 0; i < data.length; i++) {
+            var card = data[i];
+            var div = document.createElement('div');
+            div.className = 'flash-card';
+            div.style.animationDelay = (i * 0.03) + 's';
+            div.setAttribute('data-num', card.num);
+
+            var isViewed = viewedMap[card.num];
+            var statusColor = isViewed ? '#5A8A5A' : '#ddd';
+            var statusText = isViewed ? '\u2713' : '+';
+            var typeTag = typeMap[card.type] || '';
+
+            div.innerHTML =
+              '<div class="card-head">' +
+                '<div class="card-num">' + card.num + '</div>' +
+                '<div class="card-title">' + card.title + typeTag + '</div>' +
+                '<span class="card-status" style="color:' + statusColor + ';font-size:14px;margin-left:8px;">' + statusText + '</span>' +
+                '<span class="card-toggle">\u25bc</span>' +
+              '</div>' +
+              '<div class="card-body">' +
+                '<div class="card-content">' +
+                  '<div class="card-divider"></div>' +
+                  '<div class="card-text">' + card.content + '</div>' +
+                  '<span class="card-page">' + card.page + '</span>' +
+                '</div>' +
+              '</div>';
+
+            var head = div.querySelector('.card-head');
+            head.addEventListener('click', (function(cardDiv) {
+              return function() {
+                toggleCard(cardDiv);
+              };
+            })(div));
+
+            cardList.appendChild(div);
+          }
+        }
+
+        function toggleCard(card) {
+          var body = card.querySelector('.card-body');
+          var cardNum = parseInt(card.getAttribute('data-num'), 10);
+          var isExpanded = card.classList.contains('expanded');
+
+          viewedMap[cardNum] = true;
+          updateCount();
+
+          var statusIcon = card.querySelector('.card-status');
+          if (statusIcon) {
+            statusIcon.textContent = '\u2713';
+            statusIcon.style.color = '#5A8A5A';
+          }
+
+          var expandedCards = document.querySelectorAll('.flash-card.expanded');
+          for (var j = 0; j < expandedCards.length; j++) {
+            var c = expandedCards[j];
+            if (c !== card) {
+              c.classList.remove('expanded');
+              c.querySelector('.card-body').style.height = '0';
+            }
+          }
+
+          if (isExpanded) {
+            card.classList.remove('expanded');
+            body.style.height = '0';
+          } else {
+            body.style.height = '0';
+            body.offsetHeight; // 强制重绘
+            var targetHeight = body.scrollHeight;
+            card.classList.add('expanded');
+            body.style.height = targetHeight + 'px';
+          }
+        }
+
+        function filterCards(keyword) {
+          if (!keyword || !keyword.trim()) {
+            renderCards(cards);
+            return;
+          }
+          var kw = keyword.toLowerCase();
+          var filtered = [];
+          for (var i = 0; i < cards.length; i++) {
+            var c = cards[i];
+            if (
+              c.title.toLowerCase().indexOf(kw) !== -1 ||
+              c.content.toLowerCase().indexOf(kw) !== -1 ||
+              c.page.indexOf(kw) !== -1 ||
+              String(c.num).indexOf(kw) !== -1
+            ) {
+              filtered.push(c);
+            }
+          }
+          renderCards(filtered);
+        }
+
+        searchInput.addEventListener('input', function() {
+          filterCards(this.value);
+        });
+
+        // 初始渲染
+        renderCards(cards);
+        updateCount();
+
+        // 隐藏加载提示，显示成功提示
+        if (loadStatus) {
+          loadStatus.textContent = '加载完成，共 ' + cards.length + ' 张卡片';
+          setTimeout(function() {
+            loadStatus.style.display = 'none';
+          }, 800);
+        }
+      } catch (e) {
+        if (loadStatus) {
+          loadStatus.innerHTML = '加载失败: ' + (e.message || '未知错误');
+          loadStatus.style.color = '#c00';
+        }
+      }
+    }
+
+    // 兼容旧浏览器：优先用 DOMContentLoaded，否则用 window.onload
+    if (document.addEventListener) {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else if (window.attachEvent) {
+      window.attachEvent('onload', initApp);
+    } else {
+      window.onload = initApp;
+    }
+  </script>
+</body>
+</html>
